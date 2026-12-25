@@ -1,5 +1,7 @@
 # Development
 
+Model lists and what is known about each brand are in [devices.md](devices.md).
+
 ## How the code is organised
 
 Two modules. `headsets` is plain Kotlin that knows how each brand talks; it has no Android in it, so all of it can be

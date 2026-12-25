@@ -27,28 +27,6 @@ permissions. Aerobuds talks to the headset over Bluetooth and to nothing else.
 
 A setting appears only if your headset reports it. After every change the app asks the headset again and shows its answer.
 
-## Supported headsets
-
-| Headset | Support | Tested on a real one |
-| --- | --- | --- |
-| realme, DIZO | Full control | Yes: Buds Wireless 5 ANC |
-| HONOR | Noise control and settings, depending on the model | Yes: CHOICE AM61 Pro |
-| Xiaomi, Redmi | Battery and ringing ([why not more](docs/devices.md#xiaomi-and-redmi)) | Yes: Redmi Buds 6 Active |
-| Nothing, CMF (21 models) | Full control | Not yet |
-| OnePlus (27 models) | Full control; some may refuse changes | Not yet |
-| soundcore by Anker (44 models) | Full control | Not yet |
-| Edifier (some models) | Noise control and settings | Not yet |
-| AirPods, some Beats | Noise control and settings; needs a phone without Android's [Bluetooth fault](docs/devices.md#airpods) | Not yet |
-| oraimo FreePods 4 | Noise control and equalizer | Not yet |
-| Any brand with Google Fast Pair | Battery and ringing, if the headset offers them | |
-| Everything else | Battery that Android reports, and the phone equalizer | |
-
-"Not yet" means tested only with recorded messages and simulated headsets. Model lists and limits are in
-[docs/devices.md](docs/devices.md).
-
-**Do you own one of these?** Please [open an issue](https://github.com/farhun1/aerobuds/issues) and say what works and what
-does not.
-
 ## Install
 
 1. Download the `.apk` from the [latest release](https://github.com/farhun1/aerobuds/releases/latest) and open it. You need

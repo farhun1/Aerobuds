@@ -1,6 +1,6 @@
 # Supported headsets in detail
 
-The short list is in the [README](../README.md). Aerobuds picks a connection method from what the headset advertises, not
+Aerobuds picks a connection method from what the headset advertises, not
 only from its name. If one method gets no answer, it tries the next.
 
 Tested on hardware:
