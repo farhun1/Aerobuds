@@ -1,0 +1,18 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+*.apk
+*.aab
+
+# This computer only
+.idea/
+*.iml
+local.properties
+
+# Never publish: signing keys, and apps of headset makers
+*.jks
+*.keystore
+*.apkm
+*.xapk

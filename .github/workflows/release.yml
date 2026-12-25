@@ -1,0 +1,76 @@
+name: Release
+
+# Runs only when someone starts it: Actions > Release > Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]; then
+            echo "::error::Releases are made from $DEFAULT_BRANCH only."; exit 1
+          fi
+          version=$(tr -d '[:space:]' < VERSION)
+          if ! echo "$version" | grep -Eq '^[0-9]+\.([0-9]|10)$'; then
+            echo "::error::VERSION holds '$version'. Expected something like 0.6; the second number goes up to 10."; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "::error::v$version is released already. Put the next version into the VERSION file."; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AEROBUDS_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.AEROBUDS_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The secrets AEROBUDS_KEYSTORE_BASE64 and AEROBUDS_KEYSTORE_PASSWORD are missing. See docs/development.md."; exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/aerobuds.jks"
+          echo "AEROBUDS_KEYSTORE=$RUNNER_TEMP/aerobuds.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-37.2 build-tools;37.0.0"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test and build
+        env:
+          AEROBUDS_KEYSTORE_PASSWORD: ${{ secrets.AEROBUDS_KEYSTORE_PASSWORD }}
+        run: ./gradlew :headsets:test testDebugUnitTest lintDebug assembleRelease
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "Aerobuds-$VERSION.apk"
+          gh release create "v$VERSION" "Aerobuds-$VERSION.apk" --target "$GITHUB_SHA" --title "Aerobuds $VERSION" --generate-notes
+
+      - name: Next version
+        run: |
+          next=$(sh .github/next-version.sh "$VERSION")
+          echo "$next" > VERSION
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Next version: $next" VERSION
+          git pull --rebase
+          git push

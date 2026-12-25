@@ -1,0 +1,92 @@
+package app.aerobuds.headset
+
+import app.aerobuds.apple.AirPods
+import app.aerobuds.edifier.Edifier
+import app.aerobuds.fastpair.FastPair
+import app.aerobuds.honor.Honor
+import app.aerobuds.nothing.NothingTech
+import app.aerobuds.oraimo.Oraimo
+import app.aerobuds.realme.RealmeProfile
+import app.aerobuds.soundcore.Soundcore
+
+/** What the headset looks like. It decides the picture, and for neckbands how buttons and batteries are named. */
+enum class Shape {
+    EARBUDS, NECKBAND, HEADPHONES;
+
+    companion object {
+        // Nothing a headset sends says which it is, so unlisted models are told apart by name.
+        private val NECKBANDS = Regex(
+            "neckband|bullets|beats ?(x|flex)\\b|enco m3|honor.*\\bam6\\d|edifier w[23]\\d\\d(bt|nb)|(realme|dizo)\\b.*\\bwireless", RegexOption.IGNORE_CASE,
+        )
+        private val OVER_EAR = Regex("headphone|airpods max|(edifier|漫步者).*(\\bw[5-8]\\d\\d(bt|nb)|\\bwh\\d|spirit s[35]\\b|free pro)|beats (solo|studio)(?!.*buds)|soundcore (life (q\\d|tune|2 neo)|space (one|q\\d|2)|q\\d\\di)", RegexOption.IGNORE_CASE)
+
+        fun of(name: String) = when {
+            NECKBANDS.containsMatchIn(name) -> NECKBAND
+            OVER_EAR.containsMatchIn(name) -> HEADPHONES
+            else -> EARBUDS
+        }
+    }
+}
+
+/** The Bluetooth channel a headset is controlled over. */
+sealed interface Channel {
+    data class Rfcomm(val uuid: String) : Channel
+    data class L2cap(val number: Int) : Channel
+
+    companion object {
+        /** The standard serial port, which many brands use for their own language. */
+        const val SPP = "00001101-0000-1000-8000-00805f9b34fb"
+    }
+}
+
+/** A brand, or a standard shared by brands: how to recognise its headsets and how to talk to them. */
+interface Brand {
+    /** What the list of devices says about such a headset. */
+    val summary: String
+
+    /** Shown when the channel does not open. */
+    val busy: String
+
+    /** Shown above everything else on its page. */
+    val notice: String? get() = null
+
+    /** What this app cannot do with it. */
+    val limits: String get() = "Noise control and button settings that are missing here need the maker’s own app."
+
+    /** Where to connect, or null if it is not one of this brand's. [uuids] are lower case, and empty when the phone has not learned them. */
+    fun channel(name: String, uuids: Set<String>): Channel?
+
+    fun open(wire: Wire, name: String): Headset
+}
+
+/** One way to control a headset. */
+sealed interface Route {
+    val channel: Channel
+
+    /** realme earphones have their own, larger page in the app, so they are not a [Brand]. */
+    data class Realme(val profile: RealmeProfile) : Route {
+        override val channel get() = Channel.Rfcomm(profile.service)
+    }
+
+    data class Of(val brand: Brand, override val channel: Channel) : Route
+}
+
+/** How a headset can be controlled, best way first, decided from its name and the services it advertises. */
+data class Support(val routes: List<Route>, val shape: Shape) {
+    val profile: RealmeProfile? get() = routes.firstNotNullOfOrNull { (it as? Route.Realme)?.profile }
+
+    companion object {
+        /** To add a brand, add it here. The first that answers is used, so the shared standard comes last. */
+        private val BRANDS = listOf(Soundcore, Honor, Oraimo, NothingTech, Edifier, FastPair)
+
+        fun of(name: String, uuids: Set<String>): Support {
+            val listed = RealmeProfile.listed(name)
+            if (listed != null) return Support(listOf(Route.Realme(listed)), if (listed.neckband) Shape.NECKBAND else Shape.EARBUDS)
+            val shape = Shape.of(name)
+            AirPods.channel(name, uuids)?.let { return Support(listOf(Route.Of(AirPods, it)), shape) }
+            // An unlisted model may turn out not to speak the realme language, so the others are tried after it.
+            val realme = RealmeProfile.guess(name, uuids, neckband = shape == Shape.NECKBAND)?.let { Route.Realme(it) }
+            return Support(listOfNotNull(realme) + BRANDS.mapNotNull { b -> b.channel(name, uuids)?.let { Route.Of(b, it) } }, shape)
+        }
+    }
+}
