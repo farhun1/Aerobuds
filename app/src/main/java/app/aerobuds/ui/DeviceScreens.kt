@@ -23,6 +23,7 @@ import app.aerobuds.bt.Bluetooth
 import app.aerobuds.audio.PhoneEq
 import app.aerobuds.headset.Route
 import app.aerobuds.headset.Support
+import app.aerobuds.shared.SharedBrands
 import app.aerobuds.ui.components.*
 import app.aerobuds.ui.theme.Aero
 
@@ -90,6 +91,7 @@ fun DeviceList(bluetooth: Bluetooth, devices: List<AudioDevice>, onReload: () ->
 internal fun supportText(s: Support) = when (val route = s.routes.firstOrNull()) {
     is Route.Realme -> if (route.profile.tested) "Full control" else "Full control, not yet tested on this model"
     is Route.Of -> route.brand.summary
+    is Route.Shared -> SharedBrands.summary(route.device)
     null -> "Basic features"
 }
 

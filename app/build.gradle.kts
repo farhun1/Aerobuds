@@ -58,7 +58,7 @@ android {
     }
 }
 
-/** Fails the build if the merged manifest requests anything outside [allowed]. */
+/** Fails the build if the merged manifest requests anything outside [allowed], or a scan that could tell where the phone is. */
 abstract class VerifyPermissions : DefaultTask() {
     @get:InputFile abstract val mergedManifest: RegularFileProperty
     @get:OutputFile abstract val checkedManifest: RegularFileProperty
@@ -75,9 +75,11 @@ abstract class VerifyPermissions : DefaultTask() {
         val bad = children.filter { it.tagName.startsWith("uses-permission") }.mapNotNull {
             val name = it.getAttributeNS(android, "name")
             val max = it.getAttributeNS(android, "maxSdkVersion")
+            val flags = it.getAttributeNS(android, "usesPermissionFlags").split("|")
             when {
                 name !in limits -> name
                 limits[name] != "" && limits[name] != max -> "$name (needs maxSdkVersion=${limits[name]})"
+                name == "android.permission.BLUETOOTH_SCAN" && "neverForLocation" !in flags -> "$name (needs usesPermissionFlags=neverForLocation)"
                 else -> null
             }
         }
@@ -91,7 +93,8 @@ androidComponents {
     onVariants { variant ->
         val check = tasks.register<VerifyPermissions>("verify${variant.name.replaceFirstChar { it.uppercase() }}Permissions") {
             allowed.put("android.permission.BLUETOOTH_CONNECT", "")
-            allowed.put("android.permission.BLUETOOTH", "30")
+            allowed.put("android.permission.BLUETOOTH", "31")
+            allowed.put("android.permission.BLUETOOTH_SCAN", "")
             allowed.put("android.permission.MODIFY_AUDIO_SETTINGS", "")
             allowed.put("android.permission.FOREGROUND_SERVICE", "")
             allowed.put("android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE", "")
@@ -107,6 +110,7 @@ androidComponents {
 
 dependencies {
     implementation(project(":headsets"))
+    implementation(project(":pairfree:core"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

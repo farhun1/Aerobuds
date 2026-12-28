@@ -15,6 +15,8 @@ import androidx.lifecycle.viewModelScope
 import app.aerobuds.bt.AudioDevice
 import app.aerobuds.bt.Bluetooth
 import app.aerobuds.bt.Devices
+import app.aerobuds.bt.shared.AndroidTransport
+import app.aerobuds.bt.shared.platformInfo
 import app.aerobuds.bt.socket
 import app.aerobuds.find.PhoneFinder
 import app.aerobuds.headset.Channel
@@ -29,6 +31,7 @@ import app.aerobuds.realme.RealmeProfile
 import app.aerobuds.realme.Tl
 import app.aerobuds.realme.TlSession
 import app.aerobuds.realme.redact
+import app.aerobuds.shared.SharedHeadset
 import app.aerobuds.ui.EqDraft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +60,8 @@ class HeadsetViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var selected by mutableStateOf<AudioDevice?>(null)
         private set
+    /** To be opened once the user has answered a permission question. Kept here, so turning the phone does not lose it. */
+    var asking: AudioDevice? = null
     var link by mutableStateOf(Link.IDLE)
         private set
     var state by mutableStateOf(HeadsetState())
@@ -129,6 +134,8 @@ class HeadsetViewModel(app: Application) : AndroidViewModel(app) {
     private val closer = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var connection: Connection? = null // main thread only
     private var ringEnd: Job? = null
+    /** For the brands of [Route.Shared]. Kept, because it remembers where a scan found the earphones. */
+    private val transport by lazy { AndroidTransport(app) }
 
     private fun onMain(block: () -> Unit) {
         viewModelScope.launch(Dispatchers.Main) { block() }
@@ -201,6 +208,7 @@ class HeadsetViewModel(app: Application) : AndroidViewModel(app) {
                     when (route) {
                         is Route.Realme -> openRealme(c, attempt, device, route)
                         is Route.Of -> openBrand(c, attempt, device, route, target.name)
+                        is Route.Shared -> openShared(c, attempt, route, target.address)
                     }
                     attempt.ready = true
                     if (attempt.lost) throw IOException("Connection lost")
@@ -275,6 +283,21 @@ class HeadsetViewModel(app: Application) : AndroidViewModel(app) {
             lost = { lost(c, attempt) },
         )
         h = route.brand.open(wire, name)
+        if (!c.hold(h)) throw IOException("Cancelled")
+        c.headset = h
+        h.start()
+        onMain(c) { snapshot = h.snapshot }
+    }
+
+    private fun openShared(c: Connection, attempt: Attempt, route: Route.Shared, address: String) {
+        lateinit var h: Headset
+        h = SharedHeadset(
+            route.device.copy(address = address), transport, platformInfo(),
+            log = { logLine(it, c.received) },
+            changed = { onMain(c) { snapshot = h.snapshot } },
+            silent = { c.tone = false; onMain(c) { finding = false } },
+            lost = { lost(c, attempt) },
+        )
         if (!c.hold(h)) throw IOException("Cancelled")
         c.headset = h
         h.start()

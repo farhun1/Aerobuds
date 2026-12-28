@@ -56,7 +56,7 @@ jobs:
       - name: Test and build
         env:
           AEROBUDS_KEYSTORE_PASSWORD: ${{ secrets.AEROBUDS_KEYSTORE_PASSWORD }}
-        run: ./gradlew :headsets:test testDebugUnitTest lintDebug assembleRelease
+        run: ./gradlew :headsets:test :pairfree:protocol:test :pairfree:core:test testDebugUnitTest lintDebug assembleRelease
 
       - name: Release
         env:

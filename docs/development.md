@@ -4,7 +4,8 @@ Model lists and what is known about each brand are in [devices.md](devices.md).
 
 ## How the code is organised
 
-Two modules. `headsets` is plain Kotlin that knows how each brand talks; it has no Android in it, so all of it can be
+Two modules of our own, and `pairfree` with the brands taken from the PairFree project ([what it is](../pairfree/README.md)).
+`headsets` is plain Kotlin that knows how each brand talks; it has no Android in it, so all of it can be
 tested on a computer. `app` is the Android part: screens, Bluetooth sockets, the phone equalizer and find my phone.
 
 ```
@@ -21,11 +22,13 @@ headsets/src/main/kotlin/app/aerobuds/
   nothing/    Nothing and CMF; start with Nothing.kt
   edifier/    Edifier
   soundcore/  soundcore by Anker; start with Soundcore.kt
+  shared/     all brands from pairfree/: SharedBrands.kt recognises them, SharedPage.kt draws them, Allowed.kt says what is
+              never offered
   realme/     realme, DIZO, OnePlus, OPPO; it came first and has its own, larger page in the app
 
 app/src/main/java/app/aerobuds/
   HeadsetViewModel.kt  connects, tries each way in turn, and passes changes on
-  bt/                  paired devices, sockets, what the phone's own sound can do
+  bt/                  paired devices, sockets, Bluetooth for the shared brands (shared/), what the phone's own sound can do
   audio/               the phone equalizer
   find/                find my phone
   ui/                  the screens; BrandScreen.kt draws the page of every brand but realme
@@ -50,7 +53,7 @@ app already knows then works.
 You need JDK 21 and the Android SDK (platform 37.2). Point `sdk.dir` in `local.properties`, or `ANDROID_HOME`, at the SDK.
 
 ```sh
-./gradlew :headsets:test testDebugUnitTest lintDebug assembleDebug
+./gradlew :headsets:test :pairfree:protocol:test :pairfree:core:test testDebugUnitTest lintDebug assembleDebug
 ```
 
 `assembleRelease` makes the small, shrunk APK. It needs about a third less memory than the debug build. Without a signing

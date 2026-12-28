@@ -23,12 +23,15 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import app.aerobuds.HeadsetViewModel
 import app.aerobuds.Link
 import app.aerobuds.audio.PhoneEq
+import app.aerobuds.bt.AudioDevice
 import app.aerobuds.bt.Devices
 import app.aerobuds.find.PhoneFinder
+import app.aerobuds.headset.Route
 import app.aerobuds.realme.CustomEq
 import app.aerobuds.realme.Feature
 import app.aerobuds.realme.FitTest
 import app.aerobuds.realme.RealmeProfile
+import app.aerobuds.shared.SharedBrands
 import app.aerobuds.ui.components.*
 import app.aerobuds.ui.theme.Aero
 
@@ -43,6 +46,15 @@ fun AppRoot(vm: HeadsetViewModel) {
     var granted by remember { mutableStateOf(allowed()) }
     var refused by remember { mutableStateOf(false) }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it; refused = !it }
+
+    // Some earphones are found only by a scan. That needs a permission of its own, asked for when one of them is opened.
+    // If it is refused, connecting says what is missing.
+    val requestScan = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.asking?.let(vm::select); vm.asking = null }
+    fun open(device: AudioDevice) {
+        val scans = Build.VERSION.SDK_INT >= 31 && device.support.routes.any { it is Route.Shared && SharedBrands.needsScan(it.device) } &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED
+        if (scans) { vm.asking = device; requestScan.launch(Manifest.permission.BLUETOOTH_SCAN) } else vm.select(device)
+    }
 
     // The control link is only held while the app is on screen.
     // It lives here, above the pages, so moving between them never drops or reopens it.
@@ -88,7 +100,7 @@ fun AppRoot(vm: HeadsetViewModel) {
                     DeviceList(vm.bluetooth, vm.devices, { vm.reload() }) {
                         route = Screen.HOME
                         pages.removeState(Screen.HOME.name)
-                        vm.select(it)
+                        open(it)
                     }
                     LinkButton("About & privacy", { about = true })
                 }

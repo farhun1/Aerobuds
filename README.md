@@ -42,7 +42,8 @@ Aerobuds sends nothing to any server, and it cannot: it has no internet permissi
 
 | Permission | Used for |
 | --- | --- |
-| `BLUETOOTH_CONNECT` ("Nearby devices"), `BLUETOOTH` on Android 11 and older | Talking to paired headsets |
+| `BLUETOOTH_CONNECT` ("Nearby devices"), `BLUETOOTH` on Android 12 and older | Talking to paired headsets |
+| `BLUETOOTH_SCAN` on Android 12 and newer, never used for location | Finding headsets that answer only on Bluetooth LE, such as some from JBL and QCY. Asked for when you open one that may need it |
 | `MODIFY_AUDIO_SETTINGS` | The phone equalizer, and a loud "find my phone" |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` | Keeping those two running with the app closed |
 | `POST_NOTIFICATIONS` | Their notifications; you can refuse |
@@ -57,6 +58,7 @@ nothing. This covers Aerobuds only, not Android's own Bluetooth or the headset's
 ## What it does not do
 
 - **Settings behind a maker's own lock,** such as gestures on Xiaomi and Redmi earbuds. Aerobuds does not break or imitate locks.
+- **Factory reset, pairing and power off,** which could lock you out of the headset.
 - **Firmware updates.** They need the maker's servers.
 - **Add Dolby Atmos or OReality Audio.** Those belong to the phone. Aerobuds shows whether it has them and opens their page.
 
@@ -73,7 +75,11 @@ releases are made.
 
 ## Credits
 
-Several brands were understood only thanks to the work of others:
+The code for most brands, from Sony, Samsung, Bose and JBL to boAt and QCY, comes from
+**[PairFree](https://github.com/Omega-Destroyer/PairFree)** (GPL-3.0). What was taken, what was changed and whom PairFree
+credits is in [pairfree/README.md](pairfree/README.md).
+
+The other brands were understood only thanks to the work of others:
 
 - OnePlus: [oneplus-buds-omarchy](https://github.com/GazzasaurusRex/oneplus-buds-omarchy), [EncoDeck](https://github.com/TIANLI0/EncoDeck)
 - AirPods: [LibrePods](https://github.com/kavishdevar/librepods), [CAPod](https://github.com/d4rken-org/capod)
@@ -94,5 +100,5 @@ what it needs.
 
 [GNU General Public License 3.0](LICENSE).
 
-Aerobuds is not made by or connected to Apple, Anker, Edifier, HONOR, Nothing, OnePlus, oraimo, realme, Xiaomi or any other
-maker of headsets. Their names are used only to say what the app works with.
+Aerobuds is not made by or connected to Apple, Anker, Bose, Edifier, Google, HONOR, JBL, Nothing, OnePlus, oraimo, realme,
+Samsung, Sony, Xiaomi or any other maker of headsets. Their names are used only to say what the app works with.

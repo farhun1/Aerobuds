@@ -14,4 +14,8 @@ kotlin {
     }
 }
 
-dependencies { testImplementation(libs.junit) }
+dependencies {
+    // The brands taken from PairFree; `api` because the app gives them its Bluetooth (Transport).
+    api(project(":pairfree:core"))
+    testImplementation(libs.junit)
+}

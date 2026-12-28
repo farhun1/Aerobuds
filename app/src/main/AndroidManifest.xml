@@ -4,7 +4,13 @@
 
     <!-- The only permissions the app asks for. The build fails on any other (see app/build.gradle.kts). -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- For Android 11 and older. Up to 31, because a phone with Android 12 was reported to refuse serial channels without it; there it is granted on install and adds no access. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="31" />
+    <!-- Find earphones that answer only on a Bluetooth LE address of their own. Android 12 and newer only; older versions ignore it and the app does not scan there. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="31" />
     <!-- Change the sound, and run the equalizer and "find my phone" with the app closed. The last one shows their notifications. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

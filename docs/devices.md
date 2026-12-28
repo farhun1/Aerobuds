@@ -13,6 +13,23 @@ Tested on hardware:
 Other models are untested. For AirPods and soundcore headsets the decoding is tested with packets that other projects
 recorded from real ones, for HONOR, oraimo, Nothing, CMF and Edifier with the few examples there are, and the screens with simulated headsets.
 
+## Brands from PairFree
+
+Aerobuds uses the brand code of the [PairFree](https://github.com/Omega-Destroyer/PairFree) project for these:
+
+1MORE, Baseus, beyerdynamic, boAt, Bose, Cambridge Audio, Dell, Denon, EarFun, EPOS, Fairphone, GOBOULT, Google Pixel Buds,
+hoco, Huawei, Jabra, JBL, KZ, Lenovo, Moondrop, Motorola, Philips, QCY, Samsung, Sennheiser, Shokz, Skullcandy, Sony,
+SOUNDPEATS, Technics, Teufel, TOZO, UGREEN, vivo, Walker's and Yandex.
+
+- **Nobody has tried any of them with Aerobuds yet.** PairFree's users have tried some of the models with PairFree. The app
+  says "not yet tested" next to each.
+- Which settings appear depends on the model and on what it reports.
+- JBL, QCY, TOZO, KZ, Moondrop, most Walker's and some Baseus, boAt, Sennheiser and Skullcandy models may have to be found with a Bluetooth scan first. Before
+  Android 12 a scan needs the location permission, which Aerobuds never asks for, so models that need one work from Android 12.
+- Left out on purpose: factory reset, pairing, restart and power off, firmware, renaming, hearing tests and sending files.
+
+## Pictures
+
 Unlisted headsets are taken for a neckband, headphones or earbuds by name (`Shape` in `headset/Support.kt`), because none
 of them says which it is. This decides the picture and, for neckbands, how the buttons are described.
 

@@ -18,7 +18,7 @@ class SupportTest {
 
     /** The ways that are tried, in order. */
     private fun ways(name: String, vararg uuids: String): List<Any> =
-        Support.of(name, uuids.toSet()).routes.map { if (it is Route.Of) it.brand else realme }
+        Support.of(name, uuids.toSet()).routes.map { (it as? Route.Of)?.brand ?: (it as? Route.Shared)?.device?.brand ?: realme }
 
     @Test fun everyDeviceGetsTheBestWayItOffers() {
         assertEquals(listOf(realme), ways("realme Buds Air7", FastPair.SERVICE))
@@ -40,7 +40,7 @@ class SupportTest {
     @Test fun soundcoreHonorAndOraimo() {
         val own = "0cf12d31-fac3-4553-bd80-d6832e7b3947"
         assertEquals("whatever its name is", listOf(Soundcore, FastPair), ways("Sam’s buds", own, Channel.SPP, FastPair.SERVICE))
-        assertEquals(Channel.Rfcomm(own), Support.of("soundcore Liberty 4 NC", setOf(Channel.SPP, own)).routes[0].channel)
+        assertEquals(Channel.Rfcomm(own), (Support.of("soundcore Liberty 4 NC", setOf(Channel.SPP, own)).routes[0] as Route.Of).channel)
         listOf("Soundcore Life Q30", "Life Note 3", "Anker Soundcore Liberty 2 Pro", "Liberty 4").forEach { assertEquals(it, listOf(Soundcore), ways(it, Channel.SPP)) }
         listOf("Lifeline Radio", "Banker Car Kit", "Liberty Speaker").forEach { assertEquals(it, emptyList<Any>(), ways(it, Channel.SPP)) }
         listOf("soundcore Space One", "Soundcore Life Q30", "Soundcore Q20i", "soundcore Space Q45").forEach { assertEquals(it, Shape.HEADPHONES, Shape.of(it)) }

@@ -1,0 +1,47 @@
+Model:           SoundPEATS H3
+Bluetooth name:  SOUNDPEATS H3
+Date:            2026-10-10 01:21 UTC
+OS:              Windows 11 Enterprise 10.0.26200, Python 3.10.6, pyserial 3.5
+Link:            python tools/probe.py --port COM4 (Windows "Standard Serial over Bluetooth link")
+Settings shown in PeatsAudio before the run (reported by the owner):
+                 ANC off, dual device off, disable touch off, game mode off (shown as
+                 not available), LDAC on, EQ custom. Phone Bluetooth off during the run.
+Note:            The last three bytes of the earbuds' Bluetooth address are replaced
+                 with XX throughout this file.
+
+firmware_version     0309  'S5_20250605_V0.4.9'                     raw=00 53 35 5f 32 30 32 35 30 36 30 35 5f 56 30 2e 34 2e 39
+battery_left         0306  100                                      raw=00 64
+battery_right        0307  100                                      raw=00 64
+battery_case         0323  47                                       raw=00 2f
+anc_mode             0310  0                                        raw=00 00
+anc_level            0324  0x11*, 0x12, 0x13, 0x14   (* = active)   raw=00 11 01 12 00 13 00 14 00
+transparency_level   034C  0x01, 0x02*   (* = active)               raw=00 01 00 02 01
+anc_env_adaptive     0364  no reply
+game_mode            030E  0                                        raw=00 00
+multipoint           0314  0                                        raw=00 00
+ldac                 0338  1                                        raw=00 01
+le_audio             0335  0                                        raw=00 00
+in_ear_detection     030C  no reply
+touch_disabled       0312  0                                        raw=00 00
+custom_keys          03AA  tap L -> vol-, tap R -> vol+, double L -> play/pause, double R -> play/pause, triple L -> prev, triple R -> next, hold L -> ANC, hold R -> next raw=00 01 02 02 01 03 03 04 03 05 05 06 06 07 07 08 06
+prompt_volume        0319  11                                       raw=00 0b
+auto_shutdown        036E  no reply
+voice_language       0321  0                                        raw=00 00
+dynamic_eq           0331  no reply
+dynamic_bass         033C  no reply
+movie_mode           0327  no reply
+spatial_audio        0357  no reply
+panoramic_sound      0329  no reply
+dolby                0348  no reply
+adaptive_volume      0346  no reply
+personal_volume      0340  no reply
+light_effect         030A  no reply
+privacy_mode         036B  no reply
+reset_state          0367  no reply
+
+---- GAIA v3 features, as SoundPeter's device report lists them, 2026-10-12 ----
+
+The reply to 00 1D 00 01 on connect (data/soundpeats/reports/S5_gaia_v3.txt): feature ids, sorted.
+Feature 09 is the fit test.
+
+gaia_features        0001  00 01 05 06 07 08 09 0c 0d
